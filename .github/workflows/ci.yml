@@ -40,7 +40,7 @@ jobs:
           dotnet test AppTests/AppTests.csproj
           --no-build
           --configuration Release
-          --logger "trx;LogFileName=UnitResults.trx"
+          --logger "trx;LogFileName=tests.trx"
           --results-directory ./TestResults/UnitTests
 
       - name: Upload Unit Tests Report
@@ -49,6 +49,7 @@ jobs:
         with:
           name: unit-test-results
           path: ./TestResults/UnitTests/*.trx
+          if-no-files-found: warn
 
       - name: Publish Unit Tests Summary
         uses: dorny/test-reporter@v1
@@ -111,6 +112,7 @@ jobs:
         with:
           name: integration-test-results
           path: ./TestResults/IntegrationTests/*.trx
+          if-no-files-found: warn
 
       - name: Publish Integration Tests Summary
         uses: dorny/test-reporter@v1
