@@ -32,7 +32,7 @@ jobs:
         run: dotnet build --no-restore --configuration Release
 
       - name: Run Unit Tests
-        run: dotnet test UnitTests/UnitTests.csproj --no-build --configuration Release
+        run: dotnet test AppTests/AppTests.csproj --no-build --configuration Release
 
   # ==========================================================
   # JOB 2: Integration Tests with SQL Server
