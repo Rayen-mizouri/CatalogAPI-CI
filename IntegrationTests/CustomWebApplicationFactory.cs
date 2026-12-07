@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿
+using System;
+using System.Linq;
 using CatalogAPI.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -11,7 +13,8 @@ namespace IntegrationTests.Fixtures
     {
         public static readonly string TestConnectionString =
             Environment.GetEnvironmentVariable("TEST_CONNECTION_STRING")
-            ?? "Server=(localdb)\\mssqllocaldb; Database=CatalogDB_Test; Trusted_Connection=True;MultipleActiveResultSets=true";
+            ?? "Server=(localdb)\\mssqllocaldb;Database=CatalogDB_Test;Trusted_Connection=True;MultipleActiveResultSets=true";
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.ConfigureServices(services =>
@@ -19,21 +22,25 @@ namespace IntegrationTests.Fixtures
                 // 1. Remove existing DbContextOptions<CatalogDbContext> registration
                 var descriptor = services.SingleOrDefault(
                     d => d.ServiceType == typeof(DbContextOptions<CatalogDbContext>));
+
                 if (descriptor != null)
                 {
                     services.Remove(descriptor);
                 }
 
-                // 2. Register DbContext targeting the dedicated SQL Server test database
+                // 2. Register DbContext targeting the test database
                 services.AddDbContext<CatalogDbContext>(options =>
                 {
                     options.UseSqlServer(TestConnectionString);
                 });
 
-                // 3. Create DB if absent and apply migrations automatically
+                // 3. Create database if absent and apply migrations
                 var sp = services.BuildServiceProvider();
+
                 using var scope = sp.CreateScope();
+
                 var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+
                 db.Database.Migrate();
             });
         }
